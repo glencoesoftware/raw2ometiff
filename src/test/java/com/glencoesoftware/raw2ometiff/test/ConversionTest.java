@@ -93,6 +93,23 @@ public class ConversionTest {
     );
   }
 
+  static Stream<Arguments> getCompressionTypeVersions() {
+    return Stream.of(
+      Arguments.of(SupportedVersions.NGFF_04, CompressionType.UNCOMPRESSED),
+      Arguments.of(SupportedVersions.NGFF_04, CompressionType.LZW),
+      Arguments.of(SupportedVersions.NGFF_04, CompressionType.ZLIB),
+      Arguments.of(SupportedVersions.NGFF_04, CompressionType.JPEG),
+      Arguments.of(SupportedVersions.NGFF_04, CompressionType.JPEG_2000),
+      Arguments.of(SupportedVersions.NGFF_04, CompressionType.JPEG_2000_LOSSY),
+      Arguments.of(SupportedVersions.NGFF_05, CompressionType.UNCOMPRESSED),
+      Arguments.of(SupportedVersions.NGFF_05, CompressionType.LZW),
+      Arguments.of(SupportedVersions.NGFF_05, CompressionType.ZLIB),
+      Arguments.of(SupportedVersions.NGFF_05, CompressionType.JPEG),
+      Arguments.of(SupportedVersions.NGFF_05, CompressionType.JPEG_2000),
+      Arguments.of(SupportedVersions.NGFF_05, CompressionType.JPEG_2000_LOSSY)
+    );
+  }
+
   static Stream<Arguments> getPixelTypeVersions() {
     return Stream.of(
       Arguments.of(SupportedVersions.NGFF_04, "int8"),
@@ -973,6 +990,36 @@ public class ConversionTest {
       assertEquals(3, reader.getRGBChannelCount());
     }
     checkRGBIFDs();
+  }
+
+ /**
+   * Test specific compression types.
+   *
+   * @param version version parameter for bioformats2raw
+   * @param type compression type
+   */
+  @ParameterizedTest
+  @MethodSource("getCompressionTypeVersions")
+  public void testCompressionTypes(SupportedVersions version,
+    CompressionType type)
+    throws Exception
+  {
+    input = fake();
+    assertBioFormats2Raw("--ngff-version", version.toString());
+    assertTool("--compression", type.getName());
+
+    try (ImageReader reader = new ImageReader()) {
+      reader.setFlattenedResolutions(false);
+      reader.setId(outputOmeTiff.toString());
+      assertEquals(1, reader.getSeriesCount());
+      assertEquals(1, reader.getRGBChannelCount());
+
+      try (TiffParser parser = new TiffParser(outputOmeTiff.toString())) {
+        for (IFD ifd : parser.getMainIFDs()) {
+          assertEquals(type.getTIFFCompression(), ifd.getCompression());
+        }
+      }
+    }
   }
 
   /**
