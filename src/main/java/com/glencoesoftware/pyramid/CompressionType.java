@@ -18,6 +18,7 @@ public enum CompressionType {
   UNCOMPRESSED(
     TiffWriter.COMPRESSION_UNCOMPRESSED, TiffCompression.UNCOMPRESSED),
   LZW(TiffWriter.COMPRESSION_LZW, TiffCompression.LZW),
+  ZLIB(TiffWriter.COMPRESSION_ZLIB, TiffCompression.DEFLATE),
   JPEG(TiffWriter.COMPRESSION_JPEG, TiffCompression.JPEG),
   JPEG_2000(TiffWriter.COMPRESSION_J2K, TiffCompression.JPEG_2000),
   JPEG_2000_LOSSY(
